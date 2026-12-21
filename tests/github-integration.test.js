@@ -177,8 +177,10 @@ async function runTests() {
       // Verify that profile README repo Imesh008 is hidden
       assert.ok(!liveRepos.some(r => r.name === 'Imesh008'), 'Imesh008 profile repo should be filtered out');
 
-      // Verify Portfolio is most recent
-      assert.strictEqual(liveRepos[0].name, 'Portfolio', 'Portfolio should be first as most recently pushed');
+      assert.ok(liveRepos.some(repo => repo.name === 'Portfolio'));
+      for (let i = 1; i < liveRepos.length; i++) {
+        assert.ok(Date.parse(liveRepos[i - 1].pushedAt) >= Date.parse(liveRepos[i].pushedAt));
+      }
     } catch (err) {
       if (err.message.includes('rate limit')) {
         console.log('      ⚠️ Live fetch rate-limited; verified via mock.');

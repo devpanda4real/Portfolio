@@ -9,14 +9,12 @@ import ProjectModal from './components/ProjectModal.jsx';
 import Experience from './components/Experience.jsx';
 import Terminal from './components/Terminal.jsx';
 import Contact from './components/Contact.jsx';
-import AdminModal from './components/AdminModal.jsx';
 import Toast from './components/Toast.jsx';
 import Footer from './components/Footer.jsx';
 import { profileData } from './data/profile.js';
 
 export default function App() {
   const [luxoraModalOpen, setLuxoraModalOpen] = useState(false);
-  const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
   const showToast = (msg) => {
@@ -42,16 +40,9 @@ export default function App() {
     window.scrollTo(0, 0);
 
     window.showToast = showToast;
-    window.openAdminPrivacyModal = () => setAdminModalOpen(true);
-    window.closeAdminPrivacyModal = () => setAdminModalOpen(false);
     window.openLuxoraModal = () => setLuxoraModalOpen(true);
     window.closeLuxoraModal = () => setLuxoraModalOpen(false);
     window.copyEmailToClipboard = handleCopyEmail;
-
-    // Apply ecosystem visibility after React mounts
-    if (window.EcosystemVisibility && typeof window.EcosystemVisibility.applyVisibility === 'function') {
-      window.EcosystemVisibility.applyVisibility();
-    }
 
     const section = window.location.hash.slice(1);
     if (['projects', 'contact'].includes(section)) {
@@ -103,7 +94,7 @@ export default function App() {
     <div className="bg-dark-950 text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen relative overflow-x-hidden">
       <BackgroundCanvas />
 
-      <Navbar onOpenAdmin={() => setAdminModalOpen(true)} />
+      <Navbar />
 
       <main className="pt-20 sm:pt-24 pb-28 w-full min-w-0 overflow-x-hidden">
         <Hero onCopyEmail={handleCopyEmail} />
@@ -111,7 +102,7 @@ export default function App() {
         <Skills />
         <Projects onOpenLuxoraModal={() => setLuxoraModalOpen(true)} />
         <Experience />
-        <Terminal onAdminLogin={() => setAdminModalOpen(true)} />
+        <Terminal />
         <Contact onCopyEmail={handleCopyEmail} />
       </main>
 
@@ -120,12 +111,6 @@ export default function App() {
       <ProjectModal
         isOpen={luxoraModalOpen}
         onClose={() => setLuxoraModalOpen(false)}
-      />
-
-      <AdminModal
-        isOpen={adminModalOpen}
-        onClose={() => setAdminModalOpen(false)}
-        onToast={showToast}
       />
 
       <Toast message={toastMessage} />

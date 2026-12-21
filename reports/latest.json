@@ -1,4 +1,184 @@
 {
-  "test": true,
-  "timestamp": "2026-11-18T12:34:56.789Z"
+  "timestamp": "2026-12-21T05:26:33.536Z",
+  "decision": {
+    "status": "VULNERABILITY_NOT_DETECTED",
+    "exitCode": 0,
+    "reason": "GitHub withdrew the monitored advisory on 2026-11-18T15:38:56Z. Independent npm audit counts (full tree / production) are 0 / 0."
+  },
+  "advisoryRes": {
+    "success": true,
+    "ghsaId": "GHSA-fc5q-39xc-vjpf",
+    "cveId": "CVE-2026-112366",
+    "severity": "high",
+    "withdrawnAt": "2026-11-18T15:38:56Z",
+    "summary": "Withdrawn Advisory: picomatch vulnerable to ReDoS through single-branch repeated extglobs",
+    "packageName": "picomatch",
+    "vulnerableRange": "<= 4.0.7",
+    "firstPatchedVersion": null,
+    "updatedAt": "2026-11-19T16:07:41Z"
+  },
+  "npmPicoRes": {
+    "success": true,
+    "latest": "4.0.7"
+  },
+  "installedRes": {
+    "instances": [
+      {
+        "source": "package-lock.json (packages)",
+        "location": "node_modules/anymatch/node_modules/picomatch",
+        "version": "2.3.2",
+        "isRoot": false,
+        "parentChain": "anymatch",
+        "isVulnerable": false
+      },
+      {
+        "source": "package-lock.json (packages)",
+        "location": "node_modules/micromatch/node_modules/picomatch",
+        "version": "2.3.2",
+        "isRoot": false,
+        "parentChain": "micromatch",
+        "isVulnerable": false
+      },
+      {
+        "source": "package-lock.json (packages)",
+        "location": "node_modules/picomatch",
+        "version": "4.0.7",
+        "isRoot": true,
+        "parentChain": "root",
+        "isVulnerable": false
+      },
+      {
+        "source": "package-lock.json (packages)",
+        "location": "node_modules/readdirp/node_modules/picomatch",
+        "version": "2.3.2",
+        "isRoot": false,
+        "parentChain": "readdirp",
+        "isVulnerable": false
+      }
+    ],
+    "npmLsChains": [
+      {
+        "chain": "tailwindcss@3.4.19 -> chokidar@3.6.0 -> anymatch@3.1.3 -> picomatch@2.3.2",
+        "version": "2.3.2",
+        "parent": "anymatch@3.1.3",
+        "isVulnerable": false
+      },
+      {
+        "chain": "tailwindcss@3.4.19 -> chokidar@3.6.0 -> readdirp@3.6.0 -> picomatch@2.3.2",
+        "version": "2.3.2",
+        "parent": "readdirp@3.6.0",
+        "isVulnerable": false
+      },
+      {
+        "chain": "tailwindcss@3.4.19 -> micromatch@4.0.8 -> picomatch@2.3.2",
+        "version": "2.3.2",
+        "parent": "micromatch@4.0.8",
+        "isVulnerable": false
+      },
+      {
+        "chain": "vite@6.4.6 -> fdir@6.5.0 -> picomatch@4.0.7",
+        "version": "4.0.7",
+        "parent": "fdir@6.5.0",
+        "isVulnerable": false
+      },
+      {
+        "chain": "vite@6.4.6 -> picomatch@4.0.7",
+        "version": "4.0.7",
+        "parent": "vite@6.4.6",
+        "isVulnerable": false
+      },
+      {
+        "chain": "vite@6.4.6 -> tinyglobby@0.2.17 -> picomatch@4.0.7",
+        "version": "4.0.7",
+        "parent": "tinyglobby@0.2.17",
+        "isVulnerable": false
+      }
+    ],
+    "totalInstalled": 4,
+    "vulnerableCount": 0
+  },
+  "prodAuditRes": {
+    "success": true,
+    "reason": "ZERO_VULNERABILITIES",
+    "total": 0,
+    "summary": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "bySeverity": {
+      "critical": [],
+      "high": [],
+      "moderate": [],
+      "low": [],
+      "info": []
+    },
+    "raw": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 5,
+          "dev": 178,
+          "optional": 53,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 182
+        }
+      }
+    }
+  },
+  "devAuditRes": {
+    "success": true,
+    "reason": "ZERO_VULNERABILITIES",
+    "total": 0,
+    "summary": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "bySeverity": {
+      "critical": [],
+      "high": [],
+      "moderate": [],
+      "low": [],
+      "info": []
+    },
+    "raw": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 5,
+          "dev": 178,
+          "optional": 53,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 182
+        }
+      }
+    }
+  }
 }

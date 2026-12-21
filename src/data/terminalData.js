@@ -14,7 +14,6 @@ export const terminalCommonCommands = {
   contact    — Get in touch & channels
   whoami     — Who are you? / candidate profile
   banner     — Show welcome banner
-  privacy    — Super Admin privacy matrix
   neofetch   — Display system & candidate info
   mode <mac|win> — Switch terminal appearance
   theme <name>   — Switch portfolio color theme
@@ -43,7 +42,7 @@ Git & GitHub · Jira (Agile/Scrum) · Postman · Docker Hub`,
 
   education: `BSc (Hons) Cloud Computing (undergraduate)
 SLTC Research University, Sri Lanka
-Expected Graduation: 2028 | Current CGPA: 3.53 / 4.00 (Second Class Upper)
+Expected Graduation: 2028 | Current CGPA: 3.56 / 4.00 (Second Class Upper)
 Focus areas: Cloud Infrastructure · Networking · SQA · Cyber Law · Docker
 
 GCE A/L (Advanced Level)
@@ -69,13 +68,13 @@ Compare routes in the Projects section.`,
 
   github: `GitHub Profile: https://github.com/devpanda4real (@devpanda4real)
 Candidate:      Imesh Kaushalya — Cloud & Security Enthusiast
-SLTC Academic:  3.53 CGPA • 52 / 128 Credits Completed
+SLTC Academic:  3.56 CGPA • 52 / 128 Credits Completed
 Core Repos:     JAVA, Basic_python, luxora-concierge, cloud-portfolio`,
 
   progress: `[ACADEMIC PROGRESS & DEGREE CREDENTIALS]
 Candidate:          Imesh Kaushalya
 Academic Program:   BSc (Hons) in Cloud Computing — SLTC Research University (2024–2028)
-Cumulative GPA:     3.53 / 4.00 (Second Class Upper Division)
+Cumulative GPA:     3.56 / 4.00 (Second Class Upper Division)
 Degree Credits:     52 / 128 Credits Completed (40.6% Progress)
 Academic Standing:  Level 2 Undergraduate (In Good Standing)
 Coursework Areas:   Cloud Infrastructure · Computer Networking · SQA · Cyber Law · Docker`

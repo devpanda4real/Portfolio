@@ -1,15 +1,17 @@
 import { sendInquiry } from '../services/contact.js';
 import React, { useState } from 'react';
-import { Mail, PhoneCall, Copy, ExternalLink, MapPin, Send } from 'lucide-react';
+import { Mail, Copy, ExternalLink, MapPin, Send } from 'lucide-react';
 import { profileData } from '../data/profile.js';
 
 export default function Contact({ onCopyEmail }) {
   const empty = { name: '', email: '', subject: '', message: '' };
   const [formData, setFormData] = useState(empty);
   const [status, setStatus] = useState('idle');
+  const lastSubmission = React.useRef(0);
   const sending = status === 'sending';
   const feedback = {
-    invalid: 'Please fill in all four fields.',
+    invalid: 'Please check the name, email, subject and message.',
+    cooldown: 'Please wait a minute between messages.',
     activation: 'This form is awaiting activation. Please email me directly.',
     accepted: 'Message submitted. Thank you for getting in touch!',
     error: 'I couldn’t confirm submission. Your text is still here. Please retry or email me directly.'
@@ -18,10 +20,14 @@ export default function Contact({ onCopyEmail }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
+    if (Date.now() - lastSubmission.current < 60000) return setStatus('cooldown');
     const _honey = e.currentTarget.elements.namedItem('_honey').value;
     setStatus('sending');
     const result = await sendInquiry(profileData.socialLinks.email, { ...formData, _honey });
-    if (result === 'accepted') setFormData(empty);
+    if (result === 'accepted') {
+      lastSubmission.current = Date.now();
+      setFormData(empty);
+    }
     setStatus(result);
   };
   return (
@@ -64,41 +70,6 @@ export default function Contact({ onCopyEmail }) {
             >
               <Copy className="w-4 h-4" />
             </button>
-          </div>
-
-          {/* Mobile / WhatsApp Card */}
-          <div className="spotlight-card p-5 flex items-center justify-between group">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
-                <PhoneCall className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-400 block font-mono">Mobile / WhatsApp</span>
-                <a
-                  href={`mailto:${profileData.socialLinks.email}?subject=Phone%20Number%20Inquiry`}
-                  data-visibility="phone-link"
-                  data-original-href={`mailto:${profileData.socialLinks.email}?subject=Phone%20Number%20Inquiry`}
-                  className="text-sm font-semibold text-white hover:text-emerald-400 transition-colors block"
-                >
-                  <span
-                    data-visibility="phone-text"
-                    data-original-phone="Available upon verified recruiter request"
-                  >
-                    +94 76 ••• •••• (Protected)
-                  </span>
-                </a>
-              </div>
-            </div>
-            <a
-              href={`mailto:${profileData.socialLinks.email}?subject=WhatsApp%20Inquiry`}
-              data-visibility="whatsapp-link"
-              className="p-2 text-slate-400 hover:text-[#25D366] hover:bg-slate-800 rounded-lg transition-colors"
-              title="Chat on WhatsApp (Available upon request)"
-            >
-              <svg className="w-4 h-4 fill-current text-[#25D366]" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.12-.22-.19-.47-.32" />
-              </svg>
-            </a>
           </div>
 
           {/* LinkedIn Card */}
@@ -183,11 +154,12 @@ export default function Contact({ onCopyEmail }) {
         <div className="lg:col-span-7 spotlight-card p-8 relative">
           <h3 className="text-2xl font-bold text-white mb-2">Send me a message</h3>
           <p className="text-xs text-slate-400 mb-6">
-            FormSubmit forwards your details and message to{' '}
-            <span className="text-cyan-400 font-mono">{profileData.socialLinks.email}</span>.
+            <a href="https://formsubmit.co/documentation" className="underline text-cyan-300" rel="noopener noreferrer" target="_blank">FormSubmit</a> forwards your name, email, subject and message to me and keeps a copy for 30 days. Please leave out sensitive details. You can also email me directly.
           </p>
 
-          <form onSubmit={handleSubmit} aria-busy={sending} onChange={() => setStatus("idle")}><input type="text" name="_honey" hidden tabIndex={-1} autoComplete="off" /><fieldset disabled={sending} className="space-y-4 min-w-0">
+          <form onSubmit={handleSubmit} aria-busy={sending} onChange={() => setStatus("idle")}>
+            <input type="text" name="_honey" className="sr-only" aria-hidden="true" tabIndex={-1} autoComplete="off" />
+            <fieldset disabled={sending} className="space-y-4 min-w-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor='contact-name' className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">

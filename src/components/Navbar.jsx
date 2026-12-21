@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Send, ShieldCheck } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { profileData } from '../data/profile.js';
 
-export default function Navbar({ onOpenAdmin }) {
+export default function Navbar() {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -93,15 +93,6 @@ export default function Navbar({ onOpenAdmin }) {
               <Send className="w-3.5 h-3.5" />
               <span>Contact</span>
             </a>
-
-            {/* Subtle Super Admin Shield Button */}
-            <button
-              onClick={onOpenAdmin}
-              className="p-2 rounded-xl text-slate-500 hover:text-amber-400 hover:bg-white/5 transition-colors cursor-pointer"
-              title="Super Admin Privacy Controls"
-            >
-              <ShieldCheck className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </header>

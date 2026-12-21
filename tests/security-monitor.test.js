@@ -352,7 +352,7 @@ async function runTests() {
     });
 
     assert.strictEqual(decision.status, STATUSES.OFFICIAL_PATCH_PUBLISHED);
-    assert.strictEqual(decision.exitCode, 0);
+    assert.strictEqual(decision.exitCode, 1);
     assert.strictEqual(decision.patchedVersion, '4.0.8');
     assert(decision.reason.includes('Official patch version 4.0.8 is confirmed'));
   });
@@ -384,7 +384,7 @@ async function runTests() {
     });
 
     assert.strictEqual(decision.status, STATUSES.VULNERABLE_DEPENDENCY_INSTALLED);
-    assert.strictEqual(decision.exitCode, 0);
+    assert.strictEqual(decision.exitCode, 1);
     assert(decision.reason.includes('NOT YET available on npm'));
   });
 
@@ -415,7 +415,7 @@ async function runTests() {
     });
 
     assert.strictEqual(decision.status, STATUSES.VULNERABLE_DEPENDENCY_INSTALLED);
-    assert.strictEqual(decision.exitCode, 0);
+    assert.strictEqual(decision.exitCode, 1);
     assert(decision.reason.includes('Vulnerable dependency installed'));
   });
 
@@ -477,6 +477,19 @@ async function runTests() {
   });
 
   // --------------------------------------------------------------------------
+  await test('Withdrawn advisories do not suppress separate npm findings', async () => {
+    const advisoryRes = await fetchAdvisory(undefined, async () => ({
+      ok:true, json:async () => ({ withdrawn_at:'2026-11-19T16:07:41Z', vulnerabilities:[] })
+    }));
+    const input = {
+      advisoryRes, npmPicoRes:{success:true}, installedRes:{vulnerableCount:4},
+      devAuditRes:{success:true,total:0}, prodAuditRes:{success:true,total:0}
+    };
+    assert.strictEqual(evaluateSecurityStatus(input).status, STATUSES.VULNERABILITY_NOT_DETECTED);
+    input.devAuditRes.total = 1;
+    assert.strictEqual(evaluateSecurityStatus(input).exitCode, 1);
+  });
+
   // Group 5: Historical Reporting & GitHub Actions Artifacts
   // --------------------------------------------------------------------------
 
@@ -485,19 +498,20 @@ async function runTests() {
     const reportData = { test: true, timestamp: testTimestamp };
     const markdownContent = '# Test Report Content';
 
-    const files = saveHistoricalReport(PROJECT_DIR, reportData, markdownContent, testTimestamp);
-    assert.ok(fs.existsSync(files.jsonFile));
-    assert.ok(fs.existsSync(files.mdFile));
-    assert.ok(fs.existsSync(files.latestJson));
-    assert.ok(fs.existsSync(files.latestMd));
+    const tempRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'portfolio-audit-'));
+    try {
+      const files = saveHistoricalReport(tempRoot, reportData, markdownContent, testTimestamp);
+      assert.ok(fs.existsSync(files.jsonFile));
+      assert.ok(fs.existsSync(files.mdFile));
+      assert.ok(fs.existsSync(files.latestJson));
+      assert.ok(fs.existsSync(files.latestMd));
 
-    const readJson = JSON.parse(fs.readFileSync(files.jsonFile, 'utf8'));
-    assert.strictEqual(readJson.test, true);
-    assert.strictEqual(fs.readFileSync(files.mdFile, 'utf8'), markdownContent);
-
-    // Clean up test-specific timestamp files
-    fs.unlinkSync(files.jsonFile);
-    fs.unlinkSync(files.mdFile);
+      const readJson = JSON.parse(fs.readFileSync(files.jsonFile, 'utf8'));
+      assert.strictEqual(readJson.test, true);
+      assert.strictEqual(fs.readFileSync(files.mdFile, 'utf8'), markdownContent);
+    } finally {
+      fs.rmSync(tempRoot, {recursive:true, force:true});
+    }
   });
 
   // --------------------------------------------------------------------------

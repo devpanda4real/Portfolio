@@ -116,6 +116,7 @@ async function fetchAdvisory(advisoryId = ADVISORY_ID, customFetch = null) {
     ghsaId: data.ghsa_id || advisoryId,
     cveId: data.cve_id || 'CVE-2026-112366',
     severity: (data.severity || 'unknown').toLowerCase(),
+    withdrawnAt: data.withdrawn_at || null,
     summary: data.summary || '',
     packageName: vuln.package?.name || DEFAULT_AFFECTED_PACKAGE,
     vulnerableRange: vuln.vulnerable_version_range || '<= 4.0.7',
@@ -188,7 +189,7 @@ function findInstalledInstances(projectDir, targetPackage = DEFAULT_AFFECTED_PAC
             parts.pop();
             parentChain = parts.join(' -> ').replace(/^node_modules\//, '');
           }
-          const isVulnerable = evaluateSemverRange(pkg.version, vulnerableRange);
+          const isVulnerable = vulnerableRange !== null && evaluateSemverRange(pkg.version, vulnerableRange);
           instances.push({
             source: 'package-lock.json (packages)',
             location: key,
@@ -218,7 +219,7 @@ function findInstalledInstances(projectDir, targetPackage = DEFAULT_AFFECTED_PAC
                 version: depData.version,
                 isRoot: chain.length === 0,
                 parentChain: chain.length > 0 ? chain.join(' -> ') : 'root',
-                isVulnerable: evaluateSemverRange(depData.version, vulnerableRange)
+                isVulnerable: vulnerableRange !== null && evaluateSemverRange(depData.version, vulnerableRange)
               });
               foundKeys.add(`${locKey}@${depData.version}`);
             }
@@ -261,7 +262,7 @@ function findInstalledInstances(projectDir, targetPackage = DEFAULT_AFFECTED_PAC
             chain: currentChain.join(' -> '),
             version,
             parent: chain[chain.length - 1] || 'root',
-            isVulnerable: evaluateSemverRange(version, vulnerableRange)
+            isVulnerable: vulnerableRange !== null && evaluateSemverRange(version, vulnerableRange)
           });
         }
         if (depData.dependencies) {
@@ -461,6 +462,16 @@ function evaluateSecurityStatus({ advisoryRes, npmPicoRes, installedRes, devAudi
     };
   }
 
+  const auditCount = Math.max(devAuditRes.total || 0, prodAuditRes.total || 0);
+  if (advisoryRes.withdrawnAt) {
+    return {
+      status: auditCount ? STATUSES.VULNERABLE_DEPENDENCY_INSTALLED : STATUSES.VULNERABILITY_NOT_DETECTED,
+      exitCode: auditCount ? 1 : 0,
+      reason: 'GitHub withdrew the monitored advisory on ' + advisoryRes.withdrawnAt +
+        '. Independent npm audit counts (full tree / production) are ' + devAuditRes.total + ' / ' + prodAuditRes.total + '.'
+    };
+  }
+
   // Check 3: Check if official patch is published on npm
   const officialPatchedVersion = advisoryRes.firstPatchedVersion;
   const isPatchPublishedOnNpm = Boolean(
@@ -470,7 +481,7 @@ function evaluateSecurityStatus({ advisoryRes, npmPicoRes, installedRes, devAudi
   if (officialPatchedVersion && isPatchPublishedOnNpm) {
     return {
       status: STATUSES.OFFICIAL_PATCH_PUBLISHED,
-      exitCode: 0,
+      exitCode: auditCount || installedRes?.vulnerableCount ? 1 : 0,
       patchedVersion: officialPatchedVersion,
       reason: `Official patch version ${officialPatchedVersion} is confirmed by GitHub Advisory and published on npm.`
     };
@@ -483,7 +494,7 @@ function evaluateSecurityStatus({ advisoryRes, npmPicoRes, installedRes, devAudi
   if (hasVulnerableInstances || totalAuditVulns > 0) {
     return {
       status: STATUSES.VULNERABLE_DEPENDENCY_INSTALLED,
-      exitCode: 0,
+      exitCode: 1,
       vulnerableCount: installedRes?.vulnerableCount || 0,
       auditVulns: devAuditRes.total || 0,
       prodVulns: prodAuditRes.total || 0,
@@ -522,7 +533,7 @@ function generateMarkdownReport({ advisoryRes, npmPicoRes, npmViteRes, installed
   lines.push(`> **Assessment:** ${decision.reason}\n`);
 
   lines.push('## 2. Severity-Based Vulnerability Inventory (Complete Tree)');
-  lines.push('| Severity Level | Production Count | Development Count | Affected Packages |');
+  lines.push('| Severity Level | Production Count | Full Tree Count | Affected Packages |');
   lines.push('| :--- | :---: | :---: | :--- |');
 
   const devSev = devAuditRes?.bySeverity || {};
@@ -561,30 +572,24 @@ function generateMarkdownReport({ advisoryRes, npmPicoRes, npmViteRes, installed
   if (installedRes?.npmLsChains?.length > 0) {
     lines.push('\n**Transitive Dependency Chains (`npm ls`):**');
     for (const c of installedRes.npmLsChains) {
-      lines.push(`- \`${c.chain}\` ${c.isVulnerable ? '(Vulnerable)' : '(Safe)'}`);
+      lines.push(`- \`${c.chain}\` ${c.isVulnerable ? '(Vulnerable)' : '(No active match)'}`);
     }
   }
 
   lines.push('\n## 4. Recommended Action');
   if (decision.status === STATUSES.OFFICIAL_PATCH_PUBLISHED) {
     lines.push(`An official patch \`${decision.patchedVersion}\` is confirmed on npm.  `);
-    lines.push('**Procedure:** Test in your isolated testing clone first:');
-    lines.push('```powershell');
-    lines.push(`cd "C:\\Users\\ikaus\\Desktop\\Portfolio-Security-Test\\Oportfolio"`);
-    lines.push(`npm install --save-dev ${advisoryRes.packageName}@${decision.patchedVersion}`);
-    lines.push('npm audit');
-    lines.push('npm run build');
-    lines.push('```');
+    lines.push('Review the installed versions and update affected dependencies. Run the audit and build again.');
   } else if (decision.status === STATUSES.VULNERABLE_DEPENDENCY_INSTALLED) {
-    lines.push('- **No action required.** No verified patch has been published upstream.');
-    lines.push('- Production bundle has **0 runtime vulnerabilities**.');
-    lines.push('- Existing locked dependencies remain safe and stable.');
+    lines.push('Review reported packages and dependency paths. Apply compatible updates and rerun npm audit.');
+  } else if (decision.status === STATUSES.VULNERABILITY_NOT_DETECTED) {
+    lines.push('Continue scheduled checks for new advisories.');
   } else if (decision.status === STATUSES.SECURITY_CHECK_INCOMPLETE) {
     lines.push('- ⚠️ Security check was incomplete due to network or API errors.');
     lines.push('- Verify network access to `api.github.com` and `registry.npmjs.org`.');
   }
 
-  return lines.join('\n');
+  return lines.map(line => line.trimEnd()).join('\n').trimEnd() + '\n';
 }
 
 function saveHistoricalReport(projectDir, reportData, markdownContent, timestamp) {
@@ -696,7 +701,7 @@ async function runSecurityMonitor(options = {}) {
   console.log(`\n[3/4] Scanning Dependency Tree for '${DEFAULT_AFFECTED_PACKAGE}'...`);
   let installedRes;
   try {
-    const vulnerableRange = advisoryRes.success ? advisoryRes.vulnerableRange : '<= 4.0.7';
+    const vulnerableRange = advisoryRes.withdrawnAt ? null : advisoryRes.success ? advisoryRes.vulnerableRange : '<= 4.0.7';
     installedRes = findInstalledInstances(projectDir, DEFAULT_AFFECTED_PACKAGE, vulnerableRange, customLockJson, customNpmLsJson);
     console.log(`      • Total instances found: ${installedRes.totalInstalled}`);
     console.log(`      • Vulnerable instances:  ${installedRes.vulnerableCount}`);
@@ -766,18 +771,18 @@ async function runSecurityMonitor(options = {}) {
   let reportFiles = null;
   if (writeReports) {
     try {
-      reportFiles = saveHistoricalReport(projectDir, {
+      reportFiles = saveHistoricalReport(options.outputDir || projectDir, {
         timestamp,
         decision,
         advisoryRes,
-        npmPicoRes,
+        npmPicoRes: { success: npmPicoRes.success, latest: npmPicoRes.latest },
         installedRes,
         prodAuditRes,
         devAuditRes
       }, markdown, timestamp);
       console.log(`[reports] Historical records written to reports/ directory`);
     } catch (e) {
-      console.warn(`[warning] Failed saving historical report: ${e.message}`);
+      throw new Error(`Failed saving historical report: ${e.message}`);
     }
   }
 
@@ -795,9 +800,9 @@ async function runSecurityMonitor(options = {}) {
 }
 
 if (require.main === module) {
-  runSecurityMonitor()
+  runSecurityMonitor({outputDir: process.env.RUNNER_TEMP})
     .then(({ decision }) => {
-      process.exit(decision.exitCode);
+      process.exitCode = decision.exitCode;
     })
     .catch(err => {
       console.error('Fatal Monitor Execution Error:', err);

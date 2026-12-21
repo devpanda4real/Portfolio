@@ -33,3 +33,6 @@ index.static.html
 .cache/
 .vscode/
 .idea/
+
+# Local audit snapshots (CI retains its own artifacts)
+reports/audit-history-*

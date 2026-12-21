@@ -34,7 +34,7 @@ export const profileData = {
   ],
 
   statistics: [
-    { label: "Cumulative GPA", value: "3.53", subtext: "Second Class Upper" },
+    { label: "Cumulative GPA", value: "3.56", subtext: "Second Class Upper" },
     { label: "Degree Progress", value: "52 / 128", subtext: "Credits Completed (40.6%)" },
     { label: "Academic Standing", value: "Level 2", subtext: "SLTC Undergraduate" },
     { label: "Expected Year", value: "2028", subtext: "Graduation Target" }

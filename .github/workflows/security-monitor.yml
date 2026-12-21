@@ -3,6 +3,8 @@ name: Security & Advisory Monitor
 on:
   schedule:
     - cron: '0 8 * * 1' # Runs every Monday at 08:00 UTC
+  push:
+    branches: [main]
   workflow_dispatch:     # Allows manual on-demand execution from GitHub UI
 
 permissions:
@@ -16,14 +18,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install Locked Dependencies
         run: npm ci
+
+      - name: Test reporting in isolation
+        run: node tests/security-monitor.test.js
 
       - name: Execute Security & Advisory Monitor
         run: node scripts/security-monitor.js
@@ -35,5 +40,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: security-audit-reports
-          path: reports/
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/reports/latest.json
+            ${{ runner.temp }}/reports/latest.md
           retention-days: 90

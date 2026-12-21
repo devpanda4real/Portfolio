@@ -6,7 +6,7 @@ import {
   neofetchMac
 } from '../data/terminalData.js';
 
-export default function Terminal({ onAdminLogin }) {
+export default function Terminal() {
   const [terminalOS, setTerminalOS] = useState('windows'); // 'windows' | 'mac'
   const [history, setHistory] = useState([]);
   const [commandInput, setCommandInput] = useState('');
@@ -63,20 +63,8 @@ export default function Terminal({ onAdminLogin }) {
       return;
     }
 
-    if (normalized.startsWith('admin')) {
-      if (onAdminLogin) onAdminLogin();
-      setHistory((prev) => [
-        ...prev,
-        { cmd, output: '[+] Super Admin Visibility Controls invoked. Opening access panel.' }
-      ]);
-      return;
-    }
-
     if (normalized === 'whoami') {
-      const isSuper = Boolean(window.EcosystemVisibility && window.EcosystemVisibility.isSuperAdmin);
-      const out = isSuper
-        ? `super admin (Imesh Kaushalya)\nFull administrative privileges active.\nAccess: Full Super Admin Privacy Matrix\nType 'logout' to return to Visitor mode.`
-        : `visitor\nCandidate: Imesh Kaushalya — BSc (Hons) Cloud Computing @ SLTC\nStatus:    Seeking General IT / Cloud Internship (2027)\nLocation:  Horana, Sri Lanka\nType 'admin' to open Super Admin mode.`;
+      const out = `visitor\nCandidate: Imesh Kaushalya — BSc (Hons) Cloud Computing @ SLTC\nStatus: Seeking General IT / Cloud Internship (2027)\nLocation: Horana, Sri Lanka`;
       setHistory((prev) => [...prev, { cmd, output: out }]);
       return;
     }
@@ -92,7 +80,7 @@ Status:   Available for On-site / Hybrid / Remote (2027)`;
       return;
     }
 
-    if (terminalCommonCommands[normalized]) {
+    if (Object.hasOwn(terminalCommonCommands, normalized)) {
       setHistory((prev) => [...prev, { cmd, output: terminalCommonCommands[normalized] }]);
       return;
     }
@@ -202,7 +190,6 @@ Status:   Available for On-site / Hybrid / Remote (2027)`;
               <div className="flex items-center gap-1">
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-t-md bg-slate-800/80 border-t-2 border-cyan-400 text-xs font-mono text-white">
                   <span className="font-semibold tracking-tight">PowerShell 7.4</span>
-                  <span className="text-xs text-cyan-400 ml-0.5 font-bold">[Admin]</span>
                   <span
                     onClick={() => setHistory([])}
                     className="ml-1 opacity-60 hover:opacity-100 cursor-pointer text-xs"
@@ -281,7 +268,7 @@ Status:   Available for On-site / Hybrid / Remote (2027)`;
             <div className="flex items-center gap-1 text-cyan-400 font-semibold">
               <span>{promptPrefix}</span>
               <input
-                ref={inputRef}
+                ref={inputRef} aria-label="Terminal command"
                 type="text"
                 value={commandInput}
                 onChange={(e) => setCommandInput(e.target.value)}
