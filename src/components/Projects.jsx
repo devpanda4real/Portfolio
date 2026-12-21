@@ -1,5 +1,6 @@
+import { ServiceScene, DispatchNotes } from './ServiceScene';
 import React, { useState, useEffect } from 'react';
-import { Layers, ArrowUpRight, GitBranch, Package, Globe, Search, MapPin, CalendarCheck, Star } from 'lucide-react';
+import { ArrowUpRight, GitBranch, Package, Globe, Star } from 'lucide-react';
 import { projectsData } from '../data/projects.js';
 import { fetchPublicRepos } from '../services/github.js';
 import { GITHUB_CONFIG } from '../config/github.config.js';
@@ -25,37 +26,32 @@ export default function Projects({ onOpenLuxoraModal }) {
     loadTelemetry();
   }, []);
 
-  const filters = [['all','All'],['cloud-web','Cloud & Web'],['algorithms','Algorithms'],['concept','Concepts & Mobile']];
+  const filters = [['all','All'],['cloud-web','Cloud & Web'],['algorithms','Algorithms'],['concept','Mobile & Systems']];
   const matches = (id) => projectsData.filter(p => id === 'all' || id === p.category);
   return (
     <section id="projects" className="relative max-w-7xl mx-auto px-6 py-20 border-t border-white/5 reveal">
-      <div className="flex items-center gap-2 font-mono text-xs text-cyan-400 uppercase tracking-wider"><Layers size={16}/>03 — Projects</div>
-      <h2 className="text-3xl sm:text-4xl font-bold text-white mt-3">Selected projects</h2>
-      <div className="flex flex-wrap gap-2 my-7">
-        {filters.map(([id,label]) => <button key={id} aria-pressed={activeFilter===id} onClick={()=>setActiveFilter(id)}
-          className={'rounded-full px-4 py-2 text-sm border '+(activeFilter===id?'bg-cyan-400/10 border-cyan-400/50 text-cyan-300':'text-slate-300 border-white/10 hover:border-cyan-500')}>
-          {label} ({matches(id).length})
-        </button>)}
-      </div>
-      <div className="grid lg:grid-cols-2 gap-6">
+      <header className="work-heading">
+        <h2>Selected projects</h2>
+        <div className="work-filters">
+          {filters.map(([id,label]) => <button key={id} aria-pressed={activeFilter===id}
+            onClick={()=>setActiveFilter(id)}>{label}</button>)}
+        </div>
+      </header>
+      <div>
         {matches(activeFilter).map(p => (
-          <article key={p.id} className="flex flex-col rounded-3xl border border-white/10 bg-slate-900/60 overflow-hidden">
-            <div className="p-5 sm:p-7">
-              <div className="flex justify-between gap-3 items-center text-xs font-mono text-slate-300">
-                {p.categoryLabel}
-                <span className="text-emerald-300">{p.id==='detail-me'?'Concept design':p.status}</span>
-              </div>
-              <h3 className="mt-3 font-bold text-2xl text-white">{p.title}</h3>
-              <p className="text-sm text-cyan-300 mt-1">{p.role}</p>
+          <article key={p.id} className="work-row">
+            <div className="work-title">
+              <h3>{p.id==='detail-me' ? 'Detail Me' : p.title}</h3>
+              <p>{credits[p.id]}</p>
             </div>
-            <div className="mx-4 sm:mx-6 rounded-2xl bg-slate-950/70 border border-white/10 p-4 flex flex-col justify-center min-h-[180px]"
-              style={{backgroundImage:'radial-gradient(#94a3b81c 1px, transparent 1px)',backgroundSize:'15px 15px'}}>
+            <div className="work-art">
               <Visual project={p}/>
             </div>
-            <div className="p-5 sm:p-7 flex flex-col flex-1">
-              <p className="text-sm text-slate-200 leading-6">{stories[p.id]}</p>
-              <div className="flex flex-wrap gap-2 mt-5 mb-6">{p.tags.map(tag=><span key={tag} className="text-xs text-slate-300 bg-white/5 px-2 py-1 rounded">{tag}</span>)}</div>
-              <div className="mt-auto flex flex-wrap gap-5 items-center text-sm text-cyan-300 font-semibold">
+            <div className="work-body">
+              <p>{stories[p.id]}</p>
+              <p className="work-tools">{p.tags.join('  ·  ')}</p>
+              <div className="work-links">
+                {p.id==='detail-me' && <DispatchNotes/>}
                 {p.id==='luxora' && <button className="hover:underline" onClick={onOpenLuxoraModal}>View requirements & team</button>}
                 {p.liveUrl && p.id==='luxora' && <a className="inline-flex items-center gap-1" href={p.liveUrl} target="_blank" rel="noopener noreferrer">Visit Luxora <ArrowUpRight size={16}/></a>}
                 {p.githubUrl && <><a className="inline-flex items-center gap-1" href={p.githubUrl} target="_blank" rel="noopener noreferrer">View repository <ArrowUpRight size={16}/></a>
@@ -70,38 +66,32 @@ export default function Projects({ onOpenLuxoraModal }) {
   );
 }
 
+const credits = {
+  luxora: 'Home concierge service · SLTC Group 08',
+  'detail-me': 'Mobile technician booking · Team project',
+  portfolio: 'Personal project · 2026',
+  'smart-city': 'Java coursework · 2025'
+};
+
 const stories = {
-  luxora: 'For our SLTC team project, I wrote the business requirements for a home concierge service and mapped how a chatbot would guide homeowners through a request. Gemini integration is planned.',
-  portfolio: 'I built a simulated PowerShell and macOS terminal in React. The portfolio reads public GitHub data, caches it for the session and falls back to local project details when GitHub is unavailable.',
-  'smart-city': 'I modeled intersections and roads in Java. Breadth-first search finds the fewest connections. Dijkstra’s algorithm uses road costs to find the fastest trip when those costs represent travel time.',
-  'detail-me': 'I designed a mobile booking flow that matches customers with nearby technicians. I specified the screens, API requests and booking states. The mobile app is still a concept.'
+  luxora: 'What happens when a homeowner asks for a service outside their plan? I worked through questions like this with our team, wrote the booking and cancellation rules, and mapped out the chatbot conversations.',
+  'detail-me': 'A customer needs a technician. Who’s nearby, and who can take the job? I mapped the booking screens and designed the API requests that connect each step, from choosing a location to confirming a technician.',
+  portfolio: 'I wanted people to be able to explore my work from a terminal. Try the projects command in either shell. I built both in React and used the GitHub API to keep repository details current.',
+  'smart-city': 'I used Java to model roads and intersections. In this example, the direct road takes nine minutes. Taking three shorter roads gets you there in six. Switch between the algorithms to see why.'
 };
 
 function Visual({project:p}) {
   const [step,setStep] = useState(0);
   const caption = 'text-xs font-mono uppercase tracking-wider text-slate-400';
   if(p.id==='smart-city') return <RouteDemo/>;
-  if(p.id==='luxora') return <>
-    <div className={caption}>Business requirements document</div>
-    <div className="grid grid-cols-3 gap-2 my-4">
-      {[[p.metrics.frCount,'Functional'],[p.metrics.nfrCount,'Non-functional'],[p.metrics.brCount,'Rules']].map(([n,label],i)=>
-        <div key={label}><strong className="text-cyan-300 text-3xl">{n}</strong><div className="text-xs text-slate-300">{label}</div>
-          <div className="mt-2 h-1 bg-white/10 rounded"><div className="h-full bg-cyan-400 rounded" style={{width:n/p.metrics.frCount*100+'%'}}/></div></div>)}
-    </div>
-    <p className="text-xs text-slate-300">Example flow · Subscription check → Request → Provider match</p>
-  </>;
-  const dispatch=p.id==='detail-me';
-  const steps=dispatch?[
-    [CalendarCheck,'Request','A customer chooses a service and shares the job location.'],
-    [Search,'Match','The dispatch service checks which nearby technicians are available.'],
-    [MapPin,'Assign','A technician accepts the job and the customer sees the assignment.']
-  ]:[
+  if (p.id === 'luxora' || p.id === 'detail-me') return <ServiceScene project={p}/>;
+  const steps=[
     [GitBranch,'Push','A commit on the deployment branch triggers GitHub Actions.'],
     [Package,'Build','GitHub Actions builds the React site with Vite.'],
     [Globe,'Publish','GitHub Pages serves the compiled HTML, CSS and JavaScript.']
   ];
   return <>
-    <div className={caption}>{dispatch?'Proposed booking flow':'Deployment workflow'}</div>
+    <div className={caption}>Deployment workflow</div>
     <div className="flex items-center justify-between gap-1 my-4">
       {steps.map(([Icon,label],i)=><React.Fragment key={label}>
         {i>0 && <span aria-hidden="true" className="text-slate-500">→</span>}

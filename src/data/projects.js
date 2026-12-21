@@ -54,6 +54,37 @@ export const projectsData = [
     }
   },
   {
+    id: "detail-me",
+    title: "Detail Me — Dispatch Architecture",
+    fileName: "DetailMe_App_Spec.pdf",
+    subtitle: "On-demand mobile technician allocation & booking specs • 2025",
+    badge: "Systems Architecture & Specification (Academic Concept)",
+    category: "concept",
+    categoryLabel: "Mobile & Systems",
+    status: "Completed",
+    statusType: "completed",
+    projectType: "Academic Concept",
+    role: "Systems Architecture & Specification",
+    summary: "Architecture specification and technical feasibility study for an on-demand mobile technician dispatch platform.",
+    tags: ["Systems Architecture", "Dispatch Logic", "REST API Workflows", "Mobile UI/UX"],
+    completedContributions: [
+      {
+        title: "Dispatch State Machine",
+        desc: "Formulated automated matching logic pairing nearby technicians with booking requests."
+      },
+      {
+        title: "System Architecture Blueprint",
+        desc: "Designed mobile user journeys, REST API endpoint contracts, and system specifications."
+      }
+    ],
+    plannedImprovements: [
+      {
+        title: "Mobile Client Prototype",
+        desc: "Plan to develop a Flutter mobile client prototype with real-time GPS tracking."
+      }
+    ]
+  },
+  {
     id: "portfolio",
     title: "Interactive Cloud Portfolio",
     fileName: "Portfolio.jsx",
@@ -118,37 +149,6 @@ export const projectsData = [
       {
         title: "Interactive Web Visualizer",
         desc: "Plan to build a browser-based transit map visualizer using Leaflet."
-      }
-    ]
-  },
-  {
-    id: "detail-me",
-    title: "Detail Me — Dispatch Architecture",
-    fileName: "DetailMe_App_Spec.pdf",
-    subtitle: "On-demand mobile technician allocation & booking specs • 2025",
-    badge: "Systems Architecture & Specification (Academic Concept)",
-    category: "concept",
-    categoryLabel: "Concepts & Mobile",
-    status: "Completed",
-    statusType: "completed",
-    projectType: "Academic Concept",
-    role: "Systems Architecture & Specification",
-    summary: "Architecture specification and technical feasibility study for an on-demand mobile technician dispatch platform.",
-    tags: ["Systems Architecture", "Dispatch Logic", "REST API Workflows", "Mobile UI/UX"],
-    completedContributions: [
-      {
-        title: "Dispatch State Machine",
-        desc: "Formulated automated matching logic pairing nearby technicians with booking requests."
-      },
-      {
-        title: "System Architecture Blueprint",
-        desc: "Designed mobile user journeys, REST API endpoint contracts, and system specifications."
-      }
-    ],
-    plannedImprovements: [
-      {
-        title: "Mobile Client Prototype",
-        desc: "Plan to develop a Flutter mobile client prototype with real-time GPS tracking."
       }
     ]
   }
