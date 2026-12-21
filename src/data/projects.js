@@ -101,7 +101,6 @@ export const projectsData = [
     status: "Completed",
     statusType: "completed",
     projectType: "Academic Coursework",
-    githubUrl: "https://github.com/devpanda4real/JAVA",
     role: "Core Algorithm Developer",
     summary: "Java graph routing engine modeling simulated urban transit corridors and intersections with in-memory algorithms.",
     tags: ["Java", "Graph Theory", "Dijkstra", "BFS/DFS", "OOP"],

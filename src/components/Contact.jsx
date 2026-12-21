@@ -1,28 +1,29 @@
+import { sendInquiry } from '../services/contact.js';
 import React, { useState } from 'react';
 import { Mail, PhoneCall, Copy, ExternalLink, MapPin, Send } from 'lucide-react';
 import { profileData } from '../data/profile.js';
 
 export default function Contact({ onCopyEmail }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: 'Connecting / Project & Tech Inquiry',
-    message: ''
-  });
-  const [feedback, setFeedback] = useState('');
+  const empty = { name: '', email: '', subject: '', message: '' };
+  const [formData, setFormData] = useState(empty);
+  const [status, setStatus] = useState('idle');
+  const sending = status === 'sending';
+  const feedback = {
+    invalid: 'Please fill in all four fields.',
+    activation: 'This form is awaiting activation. Please email me directly.',
+    accepted: 'Message submitted. Thank you for getting in touch!',
+    error: 'I couldn’t confirm submission. Your text is still here. Please retry or email me directly.'
+  }[status];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const mailto = `mailto:${profileData.socialLinks.email}?subject=${encodeURIComponent(
-      formData.subject
-    )}&body=${encodeURIComponent(
-      `From: ${formData.name} (${formData.email})\n\nMessage:\n${formData.message}`
-    )}`;
-    window.location.href = mailto;
-    setFeedback('Email client opened. Thank you for reaching out!');
-    setTimeout(() => setFeedback(''), 5000);
+    if (sending) return;
+    const _honey = e.currentTarget.elements.namedItem('_honey').value;
+    setStatus('sending');
+    const result = await sendInquiry(profileData.socialLinks.email, { ...formData, _honey });
+    if (result === 'accepted') setFormData(empty);
+    setStatus(result);
   };
-
   return (
     <section id="contact" className="relative max-w-7xl mx-auto px-6 py-20 border-t border-white/5 reveal">
       <div className="text-center max-w-2xl mx-auto mb-16">
@@ -180,36 +181,36 @@ export default function Contact({ onCopyEmail }) {
 
         {/* Direct Email Dispatch Form */}
         <div className="lg:col-span-7 spotlight-card p-8 relative">
-          <h3 className="text-2xl font-bold text-white mb-2">Send an Instant Message</h3>
+          <h3 className="text-2xl font-bold text-white mb-2">Send me a message</h3>
           <p className="text-xs text-slate-400 mb-6">
-            Fill in the details below to dispatch an inquiry to{' '}
+            FormSubmit forwards your details and message to{' '}
             <span className="text-cyan-400 font-mono">{profileData.socialLinks.email}</span>.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} aria-busy={sending} onChange={() => setStatus("idle")}><input type="text" name="_honey" hidden tabIndex={-1} autoComplete="off" /><fieldset disabled={sending} className="space-y-4 min-w-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
+                <label htmlFor='contact-name' className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
                   Your Name / Organization
                 </label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Engineering Lead / Recruiter"
-                  value={formData.name}
+                  name='name' id='contact-name' maxLength={100} value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-white/10 focus:border-cyan-400 focus:outline-none text-white text-sm placeholder:text-slate-600 transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
+                <label htmlFor='contact-email' className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
                   Your Contact Email
                 </label>
                 <input
                   type="email"
                   required
                   placeholder="you@company.com"
-                  value={formData.email}
+                  name='email' id='contact-email' maxLength={254} value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-white/10 focus:border-cyan-400 focus:outline-none text-white text-sm placeholder:text-slate-600 transition-colors"
                 />
@@ -217,44 +218,45 @@ export default function Contact({ onCopyEmail }) {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
+              <label htmlFor='contact-subject' className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
                 Subject
               </label>
               <input
                 type="text"
                 required
-                value={formData.subject}
+                name='subject' id='contact-subject' maxLength={150} value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-white/10 focus:border-cyan-400 focus:outline-none text-white text-sm transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
+              <label htmlFor='contact-message' className="block text-xs sm:text-sm font-medium text-slate-300 mb-1.5 font-mono">
                 Message
               </label>
               <textarea
                 rows={4}
                 required
                 placeholder="Hello Imesh, I reviewed your portfolio and would like to connect..."
-                value={formData.message}
+                name='message' id='contact-message' maxLength={5000} value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-white/10 focus:border-cyan-400 focus:outline-none text-white text-sm placeholder:text-slate-600 transition-colors"
               />
             </div>
 
             <button
-              type="submit"
+              type="submit" disabled={sending} style={{ opacity: sending ? 0.65 : 1 }}
               className="w-full py-3.5 rounded-xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500 hover:from-cyan-300 hover:to-blue-400 shadow-xl shadow-cyan-500/20 hover:shadow-cyan-500/35 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              <span>Send Message</span>
+              <span>{sending ? 'Sending…' : 'Send Message'}</span>
             </button>
-          </form>
+          </fieldset></form>
 
           {feedback && (
-            <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs text-center font-mono">
+            <div role="status" className={'mt-4 p-3 rounded-xl text-sm text-center ' + (status === 'accepted' ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-200')}>
               {feedback}
+              {['activation','error'].includes(status) && <a className="block underline break-all mt-2" href={'mailto:' + profileData.socialLinks.email}>{profileData.socialLinks.email}</a>}
             </div>
           )}
         </div>

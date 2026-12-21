@@ -65,7 +65,7 @@ Link: https://luxora.bond/
 Java Graph Engine & Shortest Path Algorithm
 In-memory graph modeling and Dijkstra/BFS routing for urban transit.
 Java · Graph Theory · Data Structures · OOP
-Link: https://github.com/devpanda4real/JAVA`,
+Compare routes in the Projects section.`,
 
   github: `GitHub Profile: https://github.com/devpanda4real (@devpanda4real)
 Candidate:      Imesh Kaushalya — Cloud & Security Enthusiast

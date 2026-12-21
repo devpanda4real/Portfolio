@@ -3,12 +3,27 @@ import { Sparkles, Users, FileCheck2, Bot, X, ExternalLink } from 'lucide-react'
 import { projectsData } from '../data/projects.js';
 
 export default function ProjectModal({ isOpen, onClose }) {
+  const dialog = React.useRef(null);
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const node = dialog.current;
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    node.showModal();
+    node.querySelector('button').focus();
+    return () => {
+      node.close();
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
+  }, [isOpen]);
   if (!isOpen) return null;
 
   const luxora = projectsData.find((p) => p.id === 'luxora') || {};
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-dark-950/80 backdrop-blur-md transition-all duration-300">
+    <dialog ref={dialog} aria-label="Luxora requirements and team" onCancel={e=>{e.preventDefault();onClose()}} style={{margin:0,width:"100%",height:"100%",maxWidth:"none",maxHeight:"none"}} className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-dark-950/80 backdrop-blur-md transition-all duration-300">
       <div className="relative w-full max-w-3xl max-h-[90vh] bg-slate-900/95 border border-cyan-500/30 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
         {/* Modal Header */}
         <div className="px-6 py-4 bg-slate-950/80 border-b border-white/10 flex items-center justify-between">
@@ -18,7 +33,7 @@ export default function ProjectModal({ isOpen, onClose }) {
             </div>
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                Luxora &mdash; System Architecture &amp; Specification Deep Dive
+                Luxora — Requirements &amp; team
               </h3>
               <span className="text-xs text-slate-400 font-mono">
                 Live Platform:{' '}
@@ -34,7 +49,7 @@ export default function ProjectModal({ isOpen, onClose }) {
             </div>
           </div>
           <button
-            onClick={onClose}
+            aria-label="Close Luxora" onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -49,7 +64,7 @@ export default function ProjectModal({ isOpen, onClose }) {
               Project Overview
             </span>
             <p className="text-slate-300 text-sm">
-              <strong>Luxora</strong> is an ultra-premium, on-demand home concierge ecosystem tailored for high-end residential estates. It bridges discerning property owners with accredited service contractors through real-time matching, intelligent automated triage, and an innovative tokenized service economy.
+              <strong>Luxora</strong> connects homeowners with service providers through a subscription. I documented booking, dispatch and cancellation rules and designed chatbot conversation flows.
             </p>
           </div>
 
@@ -70,7 +85,7 @@ export default function ProjectModal({ isOpen, onClose }) {
                 <tbody className="divide-y divide-white/5 text-slate-300">
                   <tr className="bg-cyan-500/10 font-bold text-cyan-300">
                     <td className="py-2.5 px-3 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" /> Imesh Kaushalya (You)
+                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" /> Imesh Kaushalya
                     </td>
                     <td className="py-2.5 px-3">
                       Business Analysis (BA), Chatbot Development, Requirements (FR/NFR) &amp; Business Rules
@@ -166,6 +181,6 @@ export default function ProjectModal({ isOpen, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

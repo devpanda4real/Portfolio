@@ -53,6 +53,14 @@ export default function App() {
       window.EcosystemVisibility.applyVisibility();
     }
 
+    const section = window.location.hash.slice(1);
+    if (['projects', 'contact'].includes(section)) {
+      document.fonts.ready.then(() => {
+        if (window.location.hash === '#' + section) {
+          document.getElementById(section)?.scrollIntoView({ behavior: 'instant' });
+        }
+      });
+    }
     // Scroll reveal observer
     const revealObserver = new IntersectionObserver(
       (entries) => {
